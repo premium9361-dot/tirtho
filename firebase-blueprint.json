@@ -1,0 +1,378 @@
+{
+  "entities": {
+    "SupportRequest": {
+      "title": "SupportRequest",
+      "description": "A customer support guidance request submitted for a social media platform and issue category with WhatsApp contact.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "Unique human-readable reference ID (e.g. VT-8K4M2P).",
+          "minLength": 5,
+          "maxLength": 32,
+          "pattern": "^VT-[A-Z0-9]{6,10}$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the requester.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional legacy email field.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "WhatsApp / phone contact number.",
+          "minLength": 5,
+          "maxLength": 40
+        },
+        "country": {
+          "type": "string",
+          "description": "Country of the requester.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "platform": {
+          "type": "string",
+          "description": "Selected social media platform or backend-managed service.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "problemCategory": {
+          "type": "string",
+          "description": "Selected platform-specific problem category.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "problemDescription": {
+          "type": "string",
+          "description": "Detailed description of the issue without sensitive credentials.",
+          "minLength": 10,
+          "maxLength": 4000
+        },
+        "preferredContactMethod": {
+          "type": "string",
+          "enum": ["WhatsApp", "Phone Call", "Email"],
+          "description": "Customer preferred contact method (WhatsApp or Phone Call)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Under Review", "Contacted", "In Progress", "Resolved", "Closed"],
+          "description": "Workflow status of the support request."
+        },
+        "internalNotes": {
+          "type": "string",
+          "description": "Private administrator notes regarding the request.",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was last updated."
+        }
+      },
+      "required": [
+        "requestId",
+        "fullName",
+        "contactNumber",
+        "country",
+        "platform",
+        "problemCategory",
+        "problemDescription",
+        "preferredContactMethod",
+        "status",
+        "internalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CallbackRequest": {
+      "title": "CallbackRequest",
+      "description": "A quick callback request submitted from the Contact page.",
+      "type": "object",
+      "properties": {
+        "callbackId": {
+          "type": "string",
+          "description": "Unique callback reference ID (e.g. CB-4M9X2Q).",
+          "minLength": 5,
+          "maxLength": 32,
+          "pattern": "^CB-[A-Z0-9]{6,10}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the requester.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "WhatsApp or phone number for callback.",
+          "minLength": 5,
+          "maxLength": 40
+        },
+        "preferredTime": {
+          "type": "string",
+          "description": "Preferred callback time window.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "shortMessage": {
+          "type": "string",
+          "description": "Brief summary of what the visitor wants to discuss.",
+          "minLength": 3,
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Closed"],
+          "description": "Workflow status of the callback request."
+        },
+        "internalNotes": {
+          "type": "string",
+          "description": "Private administrator notes.",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "callbackId",
+        "name",
+        "contactNumber",
+        "preferredTime",
+        "shortMessage",
+        "status",
+        "internalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ManagedPlatform": {
+      "title": "ManagedPlatform",
+      "description": "Backend-editable platform or digital service with its problem categories/options.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "URL-safe platform identifier.",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the platform or service.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short subtitle shown under platform title.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "description": "Overview description for showcase cards.",
+          "minLength": 4,
+          "maxLength": 500
+        },
+        "accentColor": {
+          "type": "string",
+          "description": "Hex accent color.",
+          "minLength": 4,
+          "maxLength": 24
+        },
+        "glowRgba": {
+          "type": "string",
+          "description": "CSS rgba glow color.",
+          "minLength": 6,
+          "maxLength": 64
+        },
+        "helpScope": {
+          "type": "string",
+          "description": "Detailed scope banner copy.",
+          "minLength": 4,
+          "maxLength": 600
+        },
+        "iconKey": {
+          "type": "string",
+          "description": "Icon identifier (instagram, facebook, tiktok, youtube, snapchat, custom).",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether service is visible on public pages."
+        },
+        "problems": {
+          "type": "array",
+          "description": "List of editable problem option objects."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modified server timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "tagline",
+        "description",
+        "accentColor",
+        "glowRgba",
+        "helpScope",
+        "iconKey",
+        "sortOrder",
+        "active",
+        "problems",
+        "updatedAt"
+      ]
+    },
+    "ManagedFaq": {
+      "title": "ManagedFaq",
+      "description": "Backend-editable FAQ item.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "FAQ document ID.",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "question": {
+          "type": "string",
+          "description": "FAQ question text.",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "answer": {
+          "type": "string",
+          "description": "FAQ answer text.",
+          "minLength": 4,
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Service", "Security", "Process"],
+          "description": "FAQ category."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last updated timestamp."
+        }
+      },
+      "required": ["id", "question", "answer", "category", "sortOrder", "updatedAt"]
+    },
+    "SiteContactSettings": {
+      "title": "SiteContactSettings",
+      "description": "Backend-editable public contact & social profile links.",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "phoneNumber": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "instagramUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "facebookUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "snapchatUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "whatsappNumber",
+        "phoneNumber",
+        "instagramUrl",
+        "tiktokUrl",
+        "facebookUrl",
+        "youtubeUrl",
+        "snapchatUrl",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the administrator.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when granted access."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/support_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/SupportRequest" },
+      "description": "Customer social media support requests. Write-only create for visitors; read/update/delete strictly restricted to authenticated admins."
+    },
+    "/callback_requests/{callbackId}": {
+      "schema": { "$ref": "#/entities/CallbackRequest" },
+      "description": "Customer callback requests from the Contact page. Write-only create for visitors; read/update/delete strictly restricted to authenticated admins."
+    },
+    "/managed_platforms/{platformId}": {
+      "schema": { "$ref": "#/entities/ManagedPlatform" },
+      "description": "Publicly readable services and issue options catalog; strictly editable, addable, and deletable by authenticated admins."
+    },
+    "/managed_faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/ManagedFaq" },
+      "description": "Publicly readable FAQ items; strictly editable, addable, and deletable by authenticated admins."
+    },
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteContactSettings" },
+      "description": "Public contact & social URL settings document; editable by authenticated admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator records for RBAC checks."
+    }
+  }
+}

@@ -1,0 +1,277 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'premium9361@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidContactMethod(method) {
+      return method in ['WhatsApp', 'Phone Call', 'Email'];
+    }
+
+    function isValidRequestStatus(status) {
+      return status in ['New', 'Under Review', 'Contacted', 'In Progress', 'Resolved', 'Closed'];
+    }
+
+    function isValidCallbackStatus(status) {
+      return status in ['New', 'Contacted', 'Closed'];
+    }
+
+    function isValidFaqCategory(category) {
+      return category in ['Service', 'Security', 'Process'];
+    }
+
+    function isValidSupportRequest(data) {
+      return data.keys().hasAll([
+          'requestId', 'fullName', 'contactNumber', 'country',
+          'platform', 'problemCategory', 'problemDescription',
+          'preferredContactMethod', 'status', 'internalNotes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'requestId', 'fullName', 'email', 'contactNumber', 'country',
+          'platform', 'problemCategory', 'problemDescription',
+          'preferredContactMethod', 'status', 'internalNotes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.requestId is string && data.requestId.size() >= 5 && data.requestId.size() <= 32 && data.requestId.matches('^VT-[A-Z0-9]{6,10}$') &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        data.contactNumber is string && data.contactNumber.size() >= 5 && data.contactNumber.size() <= 40 &&
+        data.country is string && data.country.size() >= 2 && data.country.size() <= 80 &&
+        data.platform is string && data.platform.size() >= 2 && data.platform.size() <= 60 &&
+        data.problemCategory is string && data.problemCategory.size() >= 2 && data.problemCategory.size() <= 120 &&
+        data.problemDescription is string && data.problemDescription.size() >= 10 && data.problemDescription.size() <= 4000 &&
+        data.preferredContactMethod is string && isValidContactMethod(data.preferredContactMethod) &&
+        data.status is string && isValidRequestStatus(data.status) &&
+        data.internalNotes is string && data.internalNotes.size() <= 4000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCallbackRequest(data) {
+      return data.keys().hasAll([
+          'callbackId', 'name', 'contactNumber', 'preferredTime',
+          'shortMessage', 'status', 'internalNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'callbackId', 'name', 'contactNumber', 'preferredTime',
+          'shortMessage', 'status', 'internalNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.callbackId is string && data.callbackId.size() >= 5 && data.callbackId.size() <= 32 && data.callbackId.matches('^CB-[A-Z0-9]{6,10}$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.contactNumber is string && data.contactNumber.size() >= 5 && data.contactNumber.size() <= 40 &&
+        data.preferredTime is string && data.preferredTime.size() >= 2 && data.preferredTime.size() <= 100 &&
+        data.shortMessage is string && data.shortMessage.size() >= 3 && data.shortMessage.size() <= 1500 &&
+        data.status is string && isValidCallbackStatus(data.status) &&
+        data.internalNotes is string && data.internalNotes.size() <= 2000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidManagedPlatform(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'tagline', 'description', 'accentColor', 'glowRgba',
+          'helpScope', 'iconKey', 'sortOrder', 'active', 'problems', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'tagline', 'description', 'accentColor', 'glowRgba',
+          'helpScope', 'iconKey', 'sortOrder', 'active', 'problems', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 2 && data.id.size() <= 64 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+        data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 140 &&
+        data.description is string && data.description.size() >= 4 && data.description.size() <= 500 &&
+        data.accentColor is string && data.accentColor.size() >= 4 && data.accentColor.size() <= 24 &&
+        data.glowRgba is string && data.glowRgba.size() >= 6 && data.glowRgba.size() <= 64 &&
+        data.helpScope is string && data.helpScope.size() >= 4 && data.helpScope.size() <= 600 &&
+        data.iconKey is string && data.iconKey.size() >= 2 && data.iconKey.size() <= 32 &&
+        data.sortOrder is number &&
+        data.active is bool &&
+        data.problems is list && data.problems.size() <= 40 &&
+        (data.problems.size() == 0 || data.problems[0] is map) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidManagedFaq(data) {
+      return data.keys().hasAll(['id', 'question', 'answer', 'category', 'sortOrder', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'question', 'answer', 'category', 'sortOrder', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 2 && data.id.size() <= 64 &&
+        data.question is string && data.question.size() >= 4 && data.question.size() <= 300 &&
+        data.answer is string && data.answer.size() >= 4 && data.answer.size() <= 2000 &&
+        data.category is string && isValidFaqCategory(data.category) &&
+        data.sortOrder is number &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidContactSettings(data) {
+      return data.keys().hasAll([
+          'whatsappNumber', 'phoneNumber', 'instagramUrl', 'tiktokUrl',
+          'facebookUrl', 'youtubeUrl', 'snapchatUrl', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'whatsappNumber', 'phoneNumber', 'instagramUrl', 'tiktokUrl',
+          'facebookUrl', 'youtubeUrl', 'snapchatUrl', 'updatedAt'
+        ]) &&
+        data.whatsappNumber is string && data.whatsappNumber.size() <= 40 &&
+        data.phoneNumber is string && data.phoneNumber.size() <= 40 &&
+        data.instagramUrl is string && data.instagramUrl.size() <= 300 &&
+        data.tiktokUrl is string && data.tiktokUrl.size() <= 300 &&
+        data.facebookUrl is string && data.facebookUrl.size() <= 300 &&
+        data.youtubeUrl is string && data.youtubeUrl.size() <= 300 &&
+        data.snapchatUrl is string && data.snapchatUrl.size() <= 300 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // Connection health check doc (single-doc get only, zero PII)
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Customer Support Requests
+    match /support_requests/{requestId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(requestId) &&
+        isValidSupportRequest(incoming()) &&
+        incoming().requestId == requestId &&
+        incoming().status == 'New' &&
+        incoming().internalNotes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(requestId) &&
+        isValidSupportRequest(incoming()) &&
+        incoming().requestId == existing().requestId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'internalNotes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // Customer Callback Requests
+    match /callback_requests/{callbackId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(callbackId) &&
+        isValidCallbackRequest(incoming()) &&
+        incoming().callbackId == callbackId &&
+        incoming().status == 'New' &&
+        incoming().internalNotes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(callbackId) &&
+        isValidCallbackRequest(incoming()) &&
+        incoming().callbackId == existing().callbackId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'internalNotes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(callbackId);
+    }
+
+    // Backend-Managed Platform Services & Issue Options (Public Catalog, Zero PII)
+    match /managed_platforms/{platformId} {
+      allow get: if isValidId(platformId);
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(platformId) &&
+        isValidManagedPlatform(incoming()) &&
+        incoming().id == platformId &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(platformId) &&
+        isValidManagedPlatform(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(platformId);
+    }
+
+    // Backend-Managed FAQs (Public Catalog, Zero PII)
+    match /managed_faqs/{faqId} {
+      allow get: if isValidId(faqId);
+      allow list: if resource.data.sortOrder >= 0 || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(faqId) &&
+        isValidManagedFaq(incoming()) &&
+        incoming().id == faqId &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(faqId) &&
+        isValidManagedFaq(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(faqId);
+    }
+
+    // Public Site Contact & Social Profile Settings
+    match /site_settings/{settingId} {
+      allow get: if settingId == 'contact' || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        settingId == 'contact' &&
+        isValidContactSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        settingId == 'contact' &&
+        isValidContactSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && settingId == 'contact';
+    }
+
+    // Authorized Administrators
+    match /admins/{adminId} {
+      allow get: if isVerifiedEmail() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == adminId &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}

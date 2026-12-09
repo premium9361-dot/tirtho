@@ -1,0 +1,6 @@
+{
+  "name": "Versee Tirtho — Digital Support & Solution Platform",
+  "description": "Navigate social media challenges with Versee Tirtho. Explore platform-specific guidance for Facebook, Instagram, TikTok, YouTube, and Snapchat, and submit a personalized support request.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,478 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Caveat", cursive;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #050505;
+  --color-charcoal: #0B0C11;
+  --color-cobalt: #145BFF;
+  --color-cobalt-glow: #287BFF;
+  --color-ash: #A5A5A5;
+}
+
+@layer base {
+  html {
+    background-color: #050505;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    max-width: 100%;
+    overscroll-behavior-x: none;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  body {
+    background-color: #050505;
+    color: #ffffff;
+    overflow-x: clip;
+    max-width: 100%;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+    letter-spacing: 0.01em;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature card & panel surface (lightweight GPU-friendly shadow on mobile, zero blur lag) */
+.vt-panel {
+  position: relative;
+  background: linear-gradient(155deg, rgba(16, 19, 28, 0.94) 0%, rgba(7, 8, 12, 0.97) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 26px rgba(0, 0, 0, 0.42);
+}
+
+.vt-panel-interactive {
+  position: relative;
+  background: linear-gradient(155deg, rgba(16, 19, 28, 0.92) 0%, rgba(7, 8, 12, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.38);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+@media (hover: hover) {
+  .vt-panel-interactive:hover {
+    border-color: rgba(40, 123, 255, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(40, 123, 255, 0.35),
+      0 16px 40px rgba(20, 91, 255, 0.28);
+  }
+}
+
+/* Signature diagonal electric-cobalt slash + full-bleed edge-faded B&W torn-paper & ink graphic */
+.vt-slash-header {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(115deg, rgba(8, 9, 14, 0.98) 0%, rgba(7, 8, 12, 0.94) 55%, rgba(20, 91, 255, 0.32) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 42px rgba(0, 0, 0, 0.54);
+}
+
+.vt-slash-header::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  right: 12%;
+  width: 170px;
+  height: 170%;
+  transform: skewX(-20deg);
+  background: linear-gradient(180deg, rgba(20, 91, 255, 0.4) 0%, rgba(14, 63, 230, 0.1) 75%, transparent 100%);
+  pointer-events: none;
+}
+
+.vt-slash-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(95deg, rgba(6, 7, 12, 0.72) 0%, rgba(6, 7, 12, 0.25) 56%, transparent 100%),
+    url('/assets/aistudio/db6dafd26dd95ff7950557a74cbe1ef5_95debee2.jpg');
+  background-size: 100% 100%, cover;
+  background-position: center, right center;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.36;
+  -webkit-mask-image: radial-gradient(ellipse 84% 92% at 88% 52%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.5) 48%, rgba(0, 0, 0, 0) 88%);
+  mask-image: radial-gradient(ellipse 84% 92% at 88% 52%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.5) 48%, rgba(0, 0, 0, 0) 88%);
+  pointer-events: none;
+}
+
+/* Clearly visible, zero-hard-edge full-coverage torn-paper & ink section artwork */
+.vt-torn-corner {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(105deg, rgba(6, 7, 12, 0.78) 0%, rgba(6, 7, 12, 0.32) 55%, transparent 100%),
+    url('/assets/aistudio/db6dafd26dd95ff7950557a74cbe1ef5_95debee2.jpg');
+  background-size: 100% 100%, cover;
+  background-position: center, right bottom;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.30;
+  -webkit-mask-image: radial-gradient(ellipse 80% 86% at 88% 64%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.52) 45%, rgba(0, 0, 0, 0) 86%);
+  mask-image: radial-gradient(ellipse 80% 86% at 88% 64%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.52) 45%, rgba(0, 0, 0, 0) 86%);
+  pointer-events: none;
+}
+
+.vt-torn-corner-blue {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(135deg, rgba(6, 7, 12, 0.72) 0%, rgba(20, 91, 255, 0.32) 100%),
+    url('/assets/aistudio/6c3825119a854415addb88490edf5d11_3ca55c4e.jpg');
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.32;
+  -webkit-mask-image: radial-gradient(ellipse 84% 88% at 82% 54%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.5) 48%, rgba(0, 0, 0, 0) 90%);
+  mask-image: radial-gradient(ellipse 84% 88% at 82% 54%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.5) 48%, rgba(0, 0, 0, 0) 90%);
+  pointer-events: none;
+}
+
+/* Luminous cobalt hairline divider */
+.vt-wave-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(20, 91, 255, 0.35) 22%,
+    rgba(40, 123, 255, 0.9) 50%,
+    rgba(20, 91, 255, 0.35) 78%,
+    transparent 100%
+  );
+  box-shadow: 0 0 12px rgba(40, 123, 255, 0.32);
+}
+
+/* Smooth elliptical portrait vignette */
+.hero-portrait-mask {
+  -webkit-mask-image: radial-gradient(
+    ellipse 68% 76% at 50% 48%,
+    rgba(0, 0, 0, 1) 48%,
+    rgba(0, 0, 0, 0.85) 68%,
+    rgba(0, 0, 0, 0) 95%
+  );
+  mask-image: radial-gradient(
+    ellipse 68% 76% at 50% 48%,
+    rgba(0, 0, 0, 1) 48%,
+    rgba(0, 0, 0, 0.85) 68%,
+    rgba(0, 0, 0, 0) 95%
+  );
+}
+
+/* === GPU-Composited Luminous Glow Buttons (zero mobile lag) === */
+@keyframes buttonSheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  45%, 100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+@keyframes cobaltBreath {
+  0%, 100% {
+    box-shadow: 0 0 18px rgba(20, 91, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(40, 123, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+}
+
+.vt-btn-glow {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  animation: cobaltBreath 3.2s ease-in-out infinite;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.vt-btn-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-22deg);
+  animation: buttonSheen 4.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.vt-btn-glow:active {
+  transform: scale(0.97) translateZ(0);
+}
+
+.vt-btn-outline-glow {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.vt-btn-outline-glow:hover {
+  border-color: rgba(40, 123, 255, 0.85);
+  box-shadow: 0 0 22px rgba(20, 91, 255, 0.38);
+}
+
+.vt-btn-outline-glow:active {
+  transform: scale(0.97) translateZ(0);
+}
+
+/* === Creative Premium Orbital CTA Button (CSS selector 3) === */
+@keyframes conicOrbit {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.vt-btn-premium {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  background:
+    linear-gradient(120deg, #07122D 0%, #0E296B 48%, #071436 100%) padding-box,
+    linear-gradient(110deg, #287BFF 0%, #93C5FD 28%, #145BFF 55%, #38BDF8 82%, #287BFF 100%) border-box;
+  background-size: 100% 100%, 240% 240%;
+  border: 1.5px solid transparent;
+  box-shadow:
+    0 0 26px rgba(20, 91, 255, 0.55),
+    0 10px 28px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  animation: conicOrbit 4.2s ease infinite;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.vt-btn-premium::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-24deg);
+  animation: buttonSheen 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .vt-btn-premium:hover {
+    transform: translateY(-2px) scale(1.02) translateZ(0);
+    box-shadow:
+      0 0 38px rgba(40, 123, 255, 0.8),
+      0 14px 32px rgba(20, 91, 255, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+}
+
+.vt-btn-premium:active {
+  transform: scale(0.97) translateZ(0);
+}
+
+/* === Creative Instagram Prismatic Button (CSS selector 4) === */
+.vt-insta-btn {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  background:
+    linear-gradient(125deg, #0D0B14 0%, #160D1E 52%, #0C1020 100%) padding-box,
+    linear-gradient(115deg, #F58529 0%, #DD2A7B 35%, #8134AF 68%, #287BFF 100%) border-box;
+  background-size: 100% 100%, 220% 220%;
+  border: 1.5px solid transparent;
+  box-shadow:
+    0 0 22px rgba(221, 42, 123, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  animation: conicOrbit 5s ease infinite;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.vt-insta-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-24deg);
+  animation: buttonSheen 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .vt-insta-btn:hover {
+    transform: translateY(-1.5px) scale(1.02) translateZ(0);
+    box-shadow:
+      0 0 28px rgba(221, 42, 123, 0.52),
+      0 0 16px rgba(40, 123, 255, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+}
+
+/* === Electric Blue Signature Plate (CSS selector 2) === */
+.vt-signature-plate {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #3B8EFF 0%, #145BFF 52%, #287BFF 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 -8px 26px rgba(20, 91, 255, 0.28);
+}
+
+.vt-signature-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-24deg);
+  animation: buttonSheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* === Smooth Continuous GPU-Composited Icon Loops === */
+@keyframes iconFloatLoop {
+  0%, 100% {
+    transform: translateY(0px) scale(1) translateZ(0);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.04) translateZ(0);
+  }
+}
+
+.vt-icon-loop {
+  animation: iconFloatLoop 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.vt-icon-loop-delay-1 {
+  animation-delay: 0.35s;
+}
+.vt-icon-loop-delay-2 {
+  animation-delay: 0.7s;
+}
+.vt-icon-loop-delay-3 {
+  animation-delay: 1.05s;
+}
+.vt-icon-loop-delay-4 {
+  animation-delay: 1.4s;
+}
+
+/* === Twinkling Stars ("mit mit") === */
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.22;
+    transform: scale(0.76) rotate(0deg) translateZ(0);
+  }
+  35% {
+    opacity: 0.98;
+    transform: scale(1.16) rotate(10deg) translateZ(0);
+  }
+  65% {
+    opacity: 0.42;
+    transform: scale(0.88) rotate(-6deg) translateZ(0);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1.22) rotate(14deg) translateZ(0);
+  }
+}
+
+@keyframes starDustTwinkle {
+  0%, 100% {
+    opacity: 0.14;
+    transform: scale(0.8) translateZ(0);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.35) translateZ(0);
+  }
+}
+
+.vt-star-twinkle {
+  animation: starTwinkle 2.9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.vt-star-twinkle-fast {
+  animation: starTwinkle 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.vt-star-twinkle-slow {
+  animation: starTwinkle 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-float-slow {
+  animation: starDustTwinkle 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .vt-star-twinkle,
+  .vt-star-twinkle-fast,
+  .vt-star-twinkle-slow,
+  .vt-icon-loop,
+  .vt-btn-glow,
+  .vt-btn-glow::after,
+  .vt-btn-premium,
+  .vt-btn-premium::before,
+  .vt-insta-btn,
+  .vt-insta-btn::after,
+  .vt-signature-plate::after {
+    animation: none !important;
+  }
+}
